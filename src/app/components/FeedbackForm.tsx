@@ -35,7 +35,7 @@ export default function FeedbackForm() {
       const res = await fetch('http://localhost:5000/api/messages', {  // Изменено на backend URL (для dev). В prod — замени на реальный (e.g., 'https://your-backend.com/api/messages')
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, email, phone: formattedPhone, message }),
+        body: JSON.stringify({ name, email, phone: formattedPhone, message, botfield: '' }), // Добавлен botfield для honeypot
       });
 
       if (res.ok) {
@@ -60,11 +60,11 @@ export default function FeedbackForm() {
       <div className="form-row">
         <div className="field">
           <label htmlFor="name">Ім'я</label>
-          <input id="name" type="text" value={name} onChange={(e)=>setName(e.target.value)} required />
+          <input id="name" type="text" value={name} onChange={(e)=>setName(e.target.value)} required aria-required="true" />
         </div>
         <div className="field">
           <label htmlFor="email">Email</label>
-          <input id="email" type="email" value={email} onChange={(e)=>setEmail(e.target.value)} required />
+          <input id="email" type="email" value={email} onChange={(e)=>setEmail(e.target.value)} required pattern="[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$" aria-required="true" />
         </div>
       </div>
 
@@ -80,21 +80,24 @@ export default function FeedbackForm() {
             placeholder="0501234567" 
             maxLength={10}
             required 
+            aria-required="true"
             style={{ flex: 1, border: 'none', padding: '8px' }}
           />
         </div>
       </div>
       <label htmlFor="message" style={{ display: 'block', marginBottom: 6 }}>Повідомлення</label>
       <div className="field" style={{marginBottom:12}}>
-        <textarea id="message" value={message} onChange={(e)=>setMessage(e.target.value)} required style={{ width: '100%', minHeight: 120 }} />
+        <textarea id="message" value={message} onChange={(e)=>setMessage(e.target.value)} required aria-required="true" style={{ width: '100%', minHeight: 120 }} />
       </div>
       
+      {/* Honeypot field for anti-spam */}
+      <input name="botfield" type="text" value="" style={{ display: 'none' }} />
 
       <div style={{display:'flex', gap:8, alignItems:'center'}}>
         <button type="submit" className="primary" disabled={sending}>
           {sending ? 'Надсилаємо...' : 'Надіслати'}
         </button>
-        {status && <div className="small" role="status">{status}</div>}
+        {status && <div className={`small ${status.includes('помилка') ? 'error' : 'success'}`} role="status">{status}</div>} {/* Добавлен класс для стиля ошибки/успеха */}
       </div>
     </form>
   );
